@@ -40,34 +40,46 @@
 
   function render(container, rxValues, txValues) {
     if (!container) return;
-
     const width = 600;
     const height = 150;
     const padding = 4;
-
     const count = Math.max(rxValues.length, txValues.length);
     if (!count) {
       container.innerHTML = "";
       return;
     }
-
     const rx = rxValues.slice(-count);
     const tx = txValues.slice(-count);
     const maxValue = Math.max(1, ...rx, ...tx);
-
-    container.innerHTML = `
+    const dAreaRx = createAreaPath(rx, width, height, maxValue, padding);
+    const dAreaTx = createAreaPath(tx, width, height, maxValue, padding);
+    const dLineRx = createPath(rx, width, height, maxValue, padding);
+    const dLineTx = createPath(tx, width, height, maxValue, padding);
+    let svg = container.firstElementChild;
+    if (
+      !svg ||
+      svg.tagName.toLowerCase() !== "svg" ||
+      !svg.classList.contains("proton-dashboard-chart")
+    ) {
+      container.innerHTML = `
       <svg class="proton-dashboard-chart" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
         <g class="proton-dashboard-chart-grid">
           <line x1="0" y1="37.5" x2="600" y2="37.5"></line>
           <line x1="0" y1="75" x2="600" y2="75"></line>
           <line x1="0" y1="112.5" x2="600" y2="112.5"></line>
         </g>
-        <path class="proton-dashboard-chart-area-rx" d="${createAreaPath(rx, width, height, maxValue, padding)}"></path>
-        <path class="proton-dashboard-chart-area-tx" d="${createAreaPath(tx, width, height, maxValue, padding)}"></path>
-        <path class="proton-dashboard-chart-line-rx" d="${createPath(rx, width, height, maxValue, padding)}"></path>
-        <path class="proton-dashboard-chart-line-tx" d="${createPath(tx, width, height, maxValue, padding)}"></path>
+        <path class="proton-dashboard-chart-area-rx" d=""></path>
+        <path class="proton-dashboard-chart-area-tx" d=""></path>
+        <path class="proton-dashboard-chart-line-rx" d=""></path>
+        <path class="proton-dashboard-chart-line-tx" d=""></path>
       </svg>
     `;
+      svg = container.firstElementChild;
+    }
+    svg.querySelector(".proton-dashboard-chart-area-rx").setAttribute("d", dAreaRx);
+    svg.querySelector(".proton-dashboard-chart-area-tx").setAttribute("d", dAreaTx);
+    svg.querySelector(".proton-dashboard-chart-line-rx").setAttribute("d", dLineRx);
+    svg.querySelector(".proton-dashboard-chart-line-tx").setAttribute("d", dLineTx);
   }
 
   window.ProtonDashboardCharts = {

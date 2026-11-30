@@ -329,10 +329,12 @@ function readProcName(pid) {
 	return '?';
 }
 
-// Возвращает топ-N процессов по CPU (ticks) или по RSS.
-// kind: 'cpu' | 'ram'
+// Возвращает топ-N процессов по CPU (ticks) и/или по RSS.
+// kind: 'cpu' | 'ram' | 'all'
+// kind 'all' делает ОДИН скан /proc и возвращает оба топа:
+//   { processes_cpu: [...], processes_ram: [...], kind: 'all' }
 function getTopProcesses(kind, limit) {
-	if (kind != 'cpu' && kind != 'ram') kind = 'cpu';
+	if (kind != 'cpu' && kind != 'ram' && kind != 'all') kind = 'cpu';
 	if (limit == null || limit < 1 || limit > 20) limit = 3;
 
 	let entries = lsdir('/proc');
@@ -352,35 +354,29 @@ function getTopProcesses(kind, limit) {
 		let pname = readProcName(pid);
 		if (!pname) continue;
 
-		let value = 0;
-		let metric_name = '';
-
-		if (kind == 'cpu') {
-			value = readProcCpu(pid) ?? 0;
-			metric_name = 'cpu_ticks';
-		} else {
-			value = readProcRss(pid) ?? 0;
-			metric_name = 'rss_bytes';
-		}
-
 		push(procs, {
 			pid: pid,
 			name: pname,
-			value: value
+			cpu_ticks: readProcCpu(pid) ?? 0,
+			rss_bytes: readProcRss(pid) ?? 0
 		});
 	}
 
-	// Сортировка по убыванию
-	procs = sort(procs, function(a, b) { return b.value - a.value; });
-	if (length(procs) > limit) procs = slice(procs, 0, limit);
+	let byCpuTop = slice(sort(procs, function(a, b) { return b.cpu_ticks - a.cpu_ticks; }), 0, limit);
+	let byRamTop = slice(sort(procs, function(a, b) { return b.rss_bytes - a.rss_bytes; }), 0, limit);
 
+	if (kind == 'all') {
+		return { processes_cpu: byCpuTop, processes_ram: byRamTop, kind: 'all' };
+	}
+
+	let list = kind == 'cpu' ? byCpuTop : byRamTop;
 	let result = [];
-	for (let p in procs) {
+	for (let p in list) {
 		push(result, {
 			pid: p.pid,
 			name: p.name,
-			cpu_ticks: kind == 'cpu' ? p.value : 0,
-			rss_bytes: kind == 'ram' ? p.value : 0
+			cpu_ticks: kind == 'cpu' ? p.cpu_ticks : 0,
+			rss_bytes: kind == 'ram' ? p.rss_bytes : 0
 		});
 	}
 

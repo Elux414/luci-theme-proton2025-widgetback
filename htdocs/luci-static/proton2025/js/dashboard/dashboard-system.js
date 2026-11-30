@@ -48,6 +48,7 @@
   const NETWORK_HISTORY_SIZE = 30;
   const NETWORK_MAX_DEFAULT = 6; // авто-режим: топ-6 активных
   let networkHistory = {};       // { <ifaceName>: { rx: [..], tx: [..] } }
+  let staticInfo = { board: null, sysinfo: null, sysinfoTs: 0 };
   let prevNetworkCounters = {};
   let userSelectedInterfaces = null; // null = авто-режим, массив = ручной
   let interfaceAliases = {};         // { <ifaceName>: "Custom name" }
@@ -1540,22 +1541,27 @@ function buildNetworkSparkline(hist) {
 
     const card = document.getElementById("proton-dashboard-system");
     if (!card) return;
-
     try {
+      if (!staticInfo.board) {
+        staticInfo.board = await L.resolveDefault(callSystemBoard(), null);
+      }
+      if (!staticInfo.sysinfo || Date.now() - staticInfo.sysinfoTs > 300000) {
+        staticInfo.sysinfo = await L.resolveDefault(callProtonSystemInfo(), null);
+        staticInfo.sysinfoTs = Date.now();
+      }
       // 1. Запрашиваем все данные параллельно.
       // ВАЖНО: мы возвращаем вызов callCpuUsage (чтобы получить ядра),
       // но нагрузку (usage) будем брать из fetchCpuUsage().
-      const [info, cpu, sysinfo, board, counts, topCpuRaw, topRamRaw, networkRaw, cpuUsage] = await Promise.all([
+      const [info, cpu, counts, topRaw, networkRaw, cpuUsage] = await Promise.all([
         L.resolveDefault(callSystemInfo(), null),
         L.resolveDefault(callCpuUsage(), null), // <--- ВОЗВРАЩАЕМ ДЛЯ ЯДЕР
-        L.resolveDefault(callProtonSystemInfo(), null),
-        L.resolveDefault(callSystemBoard(), null),
         L.resolveDefault(callProcessCount(), null),
-        L.resolveDefault(callTopProcesses("cpu", 3), null),
-        L.resolveDefault(callTopProcesses("ram", 3), null),
+        L.resolveDefault(callTopProcesses("all", 3), null),
         L.resolveDefault(callNetworkStats(), null),
         fetchCpuUsage(), // <--- НАГРУЗКА ИЗ БРАУЗЕРА
       ]);
+      const sysinfo = staticInfo.sysinfo;
+      const board = staticInfo.board;
 
       const memory = getMemory(info);
 
@@ -1585,8 +1591,8 @@ function buildNetworkSparkline(hist) {
         });
       }
 
-      const topCpu = topCpuRaw && Array.isArray(topCpuRaw.processes) ? topCpuRaw.processes : [];
-      const topRam = topRamRaw && Array.isArray(topRamRaw.processes) ? topRamRaw.processes : [];
+      const topCpu = topRaw && Array.isArray(topRaw.processes_cpu) ? topRaw.processes_cpu : [];
+      const topRam = topRaw && Array.isArray(topRaw.processes_ram) ? topRaw.processes_ram : [];
 
       const topCpuWithPct = computeProcessDeltas(topCpu, { cores: cores });
       renderTopProcesses(card, topCpuWithPct, topRam);
