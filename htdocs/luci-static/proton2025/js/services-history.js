@@ -50,6 +50,12 @@
         params: ["name"],
         expect: { "": {} },
       }),
+      readHistoryBulk: L.rpc.declare({
+        object: "luci.proton-services-history",
+        method: "readHistoryBulk",
+        params: ["names"],
+        expect: { "": {} },
+      }),
       writeHistory: L.rpc.declare({
         object: "luci.proton-services-history",
         method: "writeHistory",
@@ -138,10 +144,82 @@
       }
 
       return entry;
-    } catch (e) {
+      } catch (e) {
       console.warn("[ProtonServicesHistory] loadService failed:", service, e);
       return null;
     }
+  }
+
+  /**
+   * Батч-загрузка истории нескольких сервисов одним RPC.
+   * Семантика каждого сервиса 1:1 совпадает с loadService(service, { force: true }):
+   *   - при !success от бэка — оставляем старый кэш, если был, иначе пустой entry;
+   *   - при пустых points — не кэшируем (как loadService);
+   *   - при непустых — кладём в memory.services.
+   *
+   * Возвращает Map<service, entry|null> — по каждому запрошенному сервису.
+   * Если RPC недоступен или упал — возвращает Map с null по всем сервисам
+   * (вызывающая сторона сама решает, что делать; loadService-совместимо).
+   */
+  async function loadServicesBulk(services) {
+    const out = new Map();
+    if (!Array.isArray(services) || services.length === 0) return out;
+
+    // Дедуп + фильтр мусора, чтобы не гонять лишнее.
+    const names = [];
+    const seen = new Set();
+    for (const s of services) {
+      if (typeof s !== "string" || !s || seen.has(s)) continue;
+      seen.add(s);
+      names.push(s);
+    }
+    if (names.length === 0) return out;
+
+    const rpc = ensureRpc();
+    if (!rpc) {
+      for (const n of names) out.set(n, null);
+      return out;
+    }
+
+    let res = null;
+    try {
+      res = await L.resolveDefault(rpc.readHistoryBulk(names), null);
+    } catch (e) {
+      console.warn("[ProtonServicesHistory] loadServicesBulk threw:", e);
+      res = null;
+    }
+
+    if (!res || !res.success || !res.services || typeof res.services !== "object") {
+      for (const n of names) out.set(n, null);
+      return out;
+    }
+
+    for (const n of names) {
+      const item = res.services[n];
+      const existing = memory.services.get(n) || null;
+
+      if (!item || !item.success) {
+        // Бэк не отдал данные — оставляем как было (loadService-совместимо).
+        out.set(n, existing);
+        continue;
+      }
+
+      const entry = {
+        points: Array.isArray(item.points) ? item.points : [],
+        sampleInterval: item.sample_interval || null,
+        maxAgeHours: item.max_age_hours || null,
+      };
+
+      if (entry.points.length > 0) {
+        memory.services.set(n, entry);
+        out.set(n, entry);
+      } else {
+        // Пустое не кэшируем — как loadService.
+        out.set(n, existing);
+      }
+    }
+
+    return out;
   }
 
   /**
@@ -1061,6 +1139,7 @@
 	},
     loadSettingsFromUci,
     loadService,
+    loadServicesBulk,
     loadHealth,
     loadUserActions,
 

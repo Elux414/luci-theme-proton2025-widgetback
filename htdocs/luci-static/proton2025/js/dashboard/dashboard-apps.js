@@ -2627,19 +2627,29 @@
         if (!c || document.hidden) return;
 
         const hist = window.ProtonServicesHistory;
-        if (!hist || typeof hist.loadService !== "function") return;
+        if (!hist) return;
 
         const services = readAppsList();
         if (!services.length) return;
 
+        // Один батч-RPC вместо N×(loadService force:true).
+        // Если bulk нет (старый бэкенд/кэш JS) — graceful fallback на старый путь.
+        const hasBulk = typeof hist.loadServicesBulk === "function";
+        const hasSingle = typeof hist.loadService === "function";
+        if (!hasBulk && !hasSingle) return;
+
         try {
-          await Promise.all(
-            services.map(function (name) {
-              return hist.loadService(name, { force: true }).catch(function () {
-                return null;
-              });
-            })
-          );
+          if (hasBulk) {
+            await hist.loadServicesBulk(services);
+          } else {
+            await Promise.all(
+              services.map(function (name) {
+                return hist.loadService(name, { force: true }).catch(function () {
+                  return null;
+                });
+              })
+            );
+          }
           if (selectedService) {
             const slot = c.querySelector('[data-role="detail-slot"]');
             const graphContainer = slot
@@ -2653,6 +2663,8 @@
               );
             }
           } else {
+            // Bulk не эмитит proton-services-history-updated,
+            // поэтому единственный рендер — здесь.
             renderSummaryGraph(c);
           }
         } catch (e) {

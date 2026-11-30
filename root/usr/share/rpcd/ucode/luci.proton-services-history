@@ -128,6 +128,74 @@ function readHistory(req) {
 	};
 }
 
+// --- API: readHistoryBulk -------------------------------------------------
+//
+// Батч-чтение истории для набора сервисов одним RPC.
+// req.args: { names: ["dnsmasq", "dropbear", ...] }
+// Ответ: { success: true, services: { "<name>": { points, sample_interval, max_age_hours, success, error? } } }
+//
+// Семантика по каждому сервису 1:1 совпадает с readHistory(name):
+//   - невалидное имя → { success: false, error: 'Invalid service name', points: [] }
+//   - нет файла       → { success: true, points: [], sample_interval: null, max_age_hours: null }
+//   - есть файл       → { success: true, points: filtered, sample_interval, max_age_hours }
+// Верхний success=true, если names — массив; иначе success=false.
+// Ограничение: не более 64 имён за вызов (защита от злоупотребления).
+
+function readHistoryBulk(req) {
+	let names = req.args?.names;
+	if (!names || type(names) != 'array') {
+		return { success: false, error: 'Invalid names', services: {} };
+	}
+
+	let limit = length(names);
+	if (limit > 64) limit = 64;
+
+	ensureStorageDir();
+
+	let out = {};
+	let processed = 0;
+
+	for (let i = 0; i < limit; i++) {
+		let name = names[i];
+		if (!validServiceName(name)) {
+			out[name] = { success: false, error: 'Invalid service name', points: [] };
+			processed++;
+			continue;
+		}
+
+		// Защита от дублей в запросе: если уже обработали — пропускаем.
+		if (out[name]) continue;
+
+		let data = readJsonFile(historyPath(name));
+
+		if (!data) {
+			out[name] = {
+				success: true,
+				service: name,
+				points: [],
+				sample_interval: null,
+				max_age_hours: null
+			};
+			processed++;
+			continue;
+		}
+
+		let maxAge = +data.max_age_hours;
+		if (maxAge != maxAge || maxAge <= 0) maxAge = MAX_AGE_HOURS_DEFAULT;
+
+		out[name] = {
+			success: true,
+			service: name,
+			points: filterByAge(data.points, maxAge),
+			sample_interval: +data.sample_interval || null,
+			max_age_hours: maxAge
+		};
+		processed++;
+	}
+
+	return { success: true, services: out, processed: processed };
+}
+
 // --- API: writeHistory ----------------------------------------------------
 //
 // Записывает точки в историю сервиса.
@@ -415,6 +483,12 @@ const methods = {
 		args: { name: 'name' },
 		call: function(req) {
 			return readHistory(req);
+		}
+	},
+	readHistoryBulk: {
+		args: { names: [] },
+		call: function(req) {
+			return readHistoryBulk(req);
 		}
 	},
 	writeHistory: {

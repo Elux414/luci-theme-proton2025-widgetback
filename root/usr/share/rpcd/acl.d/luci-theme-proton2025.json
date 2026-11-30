@@ -61,6 +61,7 @@
 				],
 				"luci.proton-services-history": [
                     "readHistory",
+                    "readHistoryBulk",
                     "readHealthHistory",
                     "readUserActions",
                     "getStorageStats"
