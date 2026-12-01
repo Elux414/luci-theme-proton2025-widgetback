@@ -1,5 +1,8 @@
 /**
  * Proton2025 Dashboard - Network data provider
+ * Original project: Copyright 2025-2026 ChesterGoodiny
+ * Fork modifications and additions: Copyright 2026 Elux414.
+ *
  * Uses only luci-base ubus APIs.
  */
 

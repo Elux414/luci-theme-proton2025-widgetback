@@ -1,5 +1,6 @@
+# Original project: Copyright 2025-2026 ChesterGoodiny
+# Fork modifications and additions: Copyright 2026 Elux414.
 #
-# Copyright 2025-2026 ChesterGoodiny
 #
 # Licensed under the Apache License, Version 2.0.
 # See LICENSE and NOTICE for details.

@@ -1,3 +1,5 @@
+<!--Original project: Copyright 2025-2026 ChesterGoodiny -->
+<!--Fork modifications and additions: Copyright 2026 Elux414. -->
 # Changelog
 
 All notable changes to `luci-theme-proton2025-expanded` are documented

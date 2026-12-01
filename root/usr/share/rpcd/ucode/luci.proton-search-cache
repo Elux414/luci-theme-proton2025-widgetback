@@ -1,5 +1,8 @@
 // Proton2025 Theme - Search Cache RPC Module
-// Persists the search prefetch cache in /tmp for reuse across browsers.
+// Original project: Copyright 2025-2026 ChesterGoodiny
+// Fork modifications and additions: Copyright 2026 Elux414.
+// Licensed under the Apache License, Version 2.0
+// See LICENSE and NOTICE for details.
 
 'use strict';
 

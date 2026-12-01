@@ -1,3 +1,5 @@
+<!--Оригинальный проект: Copyright 2025-2026 ChesterGoodiny -->
+<!--Модификации и дополнения форка: Copyright 2026 Elux414. -->
 # luci-theme-proton2025-widgetback
 
 ## Форк базируется на версии 1.4.2 с перенесенными виджетами из версии 1.3.0
@@ -218,7 +220,6 @@ install.sh / uninstall.sh          # установка и удаление од
 
 Apache-2.0
 
-Copyright 2025-2026 ChesterGoodiny.
 
 Иконки и встроенные SVG-ассеты проекта являются оригинальными first-party ресурсами и покрываются Apache-2.0.
 

@@ -1,6 +1,8 @@
 /**
  * Proton2025 Dashboard — Hosts widget
- * Copyright 2025-2026 ChesterGoodiny
+ * Original project: Copyright 2025-2026 ChesterGoodiny
+ * Fork modifications and additions: Copyright 2026 Elux414.
+ *
  * Licensed under the Apache License, Version 2.0
  *
  * Скорость: conntrack-дельты (адаптивный опрос).

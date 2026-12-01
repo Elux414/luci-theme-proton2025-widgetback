@@ -1,5 +1,8 @@
 /**
  * Proton2025 Dashboard
+ * Original project: Copyright 2025-2026 ChesterGoodiny
+ * Fork modifications and additions: Copyright 2026 Elux414.
+ *
  * First widget: Internet / WAN realtime monitor.
  */
 

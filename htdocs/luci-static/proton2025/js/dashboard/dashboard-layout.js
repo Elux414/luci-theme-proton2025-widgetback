@@ -1,5 +1,8 @@
 /**
  * Proton2025 Dashboard - Overview Layout Orchestrator v9.0 (Masonry Grid)
+ * Original project: Copyright 2025-2026 ChesterGoodiny
+ * Fork modifications and additions: Copyright 2026 Elux414.
+ *
  */
 
 (function () {

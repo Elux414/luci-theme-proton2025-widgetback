@@ -1,6 +1,6 @@
 {
     "luci-theme-proton2025": {
-        "description": "Proton2025 theme - temperature sensor, setting access, and services monitoring",
+        "description": "Proton2025 theme - temperature sensor, setting access, and services monitoring (Original project: Copyright 2025-2026 ChesterGoodiny; Fork modifications and additions: Copyright 2026 Elux414.)",
         "read": {
             "ubus": {
                 "luci.proton-temp": [
@@ -9,15 +9,15 @@
                     "resetPeaks"
                 ],
                 "luci.proton-system": [
-					"getSystemInfo",
-					"getCpuUsage",
-					"getServiceInfo",
-					"getServiceLog",
-					"getProcessCount",
-					"getTopProcesses",
-					"getNetworkStats",
-					"analyzeStopReason"
-				],
+                    "getSystemInfo",
+                    "getCpuUsage",
+                    "getServiceInfo",
+                    "getServiceLog",
+                    "getProcessCount",
+                    "getTopProcesses",
+                    "getNetworkStats",
+                    "analyzeStopReason"
+                ],
                 "luci.proton-search-cache": [
                     "loadCache"
                 ],
@@ -26,13 +26,13 @@
                     "getVersion",
                     "checkUpdate"
                 ],
-				"luci.proton-healthcheck": [
-					"getMethods",
-					"getConfig",
-					"getSchema",
-					"testTelegram",
-					"runCheck"
-				],
+                "luci.proton-healthcheck": [
+                    "getMethods",
+                    "getConfig",
+                    "getSchema",
+                    "testTelegram",
+                    "runCheck"
+                ],
                 "system": [
                     "board",
                     "info"
@@ -46,68 +46,68 @@
                 "rc": [
                     "list"
                 ],
-				"luci.proton-nlbw": [
-					"getHostTraffic",
-					"isAvailable",
-					"debug"
-				],
-				"luci-rpc": [
-					"getDHCPLeases",
-					"getHostHints"
-				],
-				"iwinfo": [
-					"devices",
-					"assoclist"
-				],
-				"luci.proton-services-history": [
+                "luci.proton-nlbw": [
+                    "getHostTraffic",
+                    "isAvailable",
+                    "debug"
+                ],
+                "luci-rpc": [
+                    "getDHCPLeases",
+                    "getHostHints"
+                ],
+                "iwinfo": [
+                    "devices",
+                    "assoclist"
+                ],
+                "luci.proton-services-history": [
                     "readHistory",
                     "readHistoryBulk",
                     "readHealthHistory",
                     "readUserActions",
                     "getStorageStats"
                 ],
-				"luci.proton-services-events": [
-					"readEvents",
-					"getStorageStats"
-				],
-				"luci.proton-hostrates": [ 
-					"getRates", 
-					"getInfo",
-					"getNeighbors",
-					"getNetworks",
-					"getNlbwByIp"
-				]
+                "luci.proton-services-events": [
+                    "readEvents",
+                    "getStorageStats"
+                ],
+                "luci.proton-hostrates": [
+                    "getRates",
+                    "getInfo",
+                    "getNeighbors",
+                    "getNetworks",
+                    "getNlbwByIp"
+                ]
             },
             "uci": [
                 "proton2025",
                 "network",
                 "wireless",
                 "dhcp",
-				"system"
+                "system"
             ],
             "file": {
-				"/etc/init.d/*": [
-					"exec"
-			],
-				"/bin/pidof": [
-					"exec"
-			],
-				"/usr/bin/wg": [
-					"exec"
-			],
-				"/proc/cpuinfo": [
-					"read"
-			],
-				"/proc/stat": [
-					"read"
-			],
-				"/tmp/proton2025-daemon.heartbeat": [
-					"read"
-			],
-				"/tmp/sysinfo/model": [
-					"read"
-			]
-		  }
+                "/etc/init.d/*": [
+                    "exec"
+                ],
+                "/bin/pidof": [
+                    "exec"
+                ],
+                "/usr/bin/wg": [
+                    "exec"
+                ],
+                "/proc/cpuinfo": [
+                    "read"
+                ],
+                "/proc/stat": [
+                    "read"
+                ],
+                "/tmp/proton2025-daemon.heartbeat": [
+                    "read"
+                ],
+                "/tmp/sysinfo/model": [
+                    "read"
+                ]
+            }
         },
         "write": {
             "ubus": {
@@ -124,11 +124,11 @@
                     "saveCache",
                     "clearCache"
                 ],
-				"luci.proton-healthcheck": [
-					"setGlobal",
-					"setService",
-					"clearService"
-				],
+                "luci.proton-healthcheck": [
+                    "setGlobal",
+                    "setService",
+                    "clearService"
+                ],
                 "rc": [
                     "init"
                 ],
@@ -139,14 +139,14 @@
                     "clearHistory",
                     "clearAll"
                 ],
-				"luci.proton-services-events": [
-					"appendEvent",
-					"clearEvents"
-				],
-				"luci.proton-hostrates": [ 
-				"enableAccounting",
-				"flushTotals"
-				]
+                "luci.proton-services-events": [
+                    "appendEvent",
+                    "clearEvents"
+                ],
+                "luci.proton-hostrates": [
+                    "enableAccounting",
+                    "flushTotals"
+                ]
             },
             "uci": [
                 "proton2025"

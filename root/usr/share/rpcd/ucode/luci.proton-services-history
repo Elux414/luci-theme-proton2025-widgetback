@@ -1,8 +1,8 @@
 // Proton2025 Theme - Services History & Health Check RPC Module
-// Copyright 2025-2026 ChesterGoodiny
+// Original project: Copyright 2025-2026 ChesterGoodiny
+// Fork modifications and additions: Copyright 2026 Elux414.
 // Licensed under the Apache License, Version 2.0
 // See LICENSE and NOTICE for details.
-// Stores per-service history points and health summary in /tmp/proton-services-history/
 
 'use strict';
 

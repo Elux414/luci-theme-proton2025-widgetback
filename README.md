@@ -1,3 +1,5 @@
+<!--Original project: Copyright 2025-2026 ChesterGoodiny -->
+<!--Fork modifications and additions: Copyright 2026 Elux414. -->
 # luci-theme-proton2025-widgetback
 
 ## This fork based on v1.4.2 with backported widgets from v1.3.0
@@ -216,7 +218,6 @@ install.sh / uninstall.sh          # one-command install and removal
 
 ## License
 
-Apache-2.0. Copyright 2025-2026 ChesterGoodiny. Project icons and bundled SVG
 assets are original first-party assets covered by Apache-2.0. See LICENSE and
 NOTICE for attribution details.
 

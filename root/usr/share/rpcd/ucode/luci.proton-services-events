@@ -1,11 +1,8 @@
 // Proton2025 Theme - Services Events RPC Module
-// Copyright 2025-2026 ChesterGoodiny
+// Original project: Copyright 2025-2026 ChesterGoodiny
+// Fork modifications and additions: Copyright 2026 Elux414.
 // Licensed under the Apache License, Version 2.0
 // See LICENSE and NOTICE for details.
-// Stores discrete service events (crash / clean-exit / restart / user-stop /
-// health-fail) in /tmp/proton-services-history/_events.json.
-// Events complement the compact point history: points give a continuous line
-// for the graph, events give precise markers for the timeline overlay.
 
 'use strict';
 

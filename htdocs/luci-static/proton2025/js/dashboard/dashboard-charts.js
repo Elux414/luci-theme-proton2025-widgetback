@@ -1,5 +1,8 @@
 /**
  * Proton2025 Dashboard - Lightweight SVG charts
+ * Original project: Copyright 2025-2026 ChesterGoodiny
+ * Fork modifications and additions: Copyright 2026 Elux414.
+ *
  * No external charting library required.
  */
 
