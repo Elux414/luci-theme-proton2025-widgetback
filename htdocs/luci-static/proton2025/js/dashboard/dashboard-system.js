@@ -60,6 +60,9 @@
   let nativeHideInterval = null;
 
   function t(value) {
+    if (window.ProtonUtils && typeof window.ProtonUtils.t === "function") {
+      return window.ProtonUtils.t(value);
+    }
     if (typeof window.protonT === "function") return window.protonT(value);
     if (window.L && typeof L.tr === "function") {
       const tr = L.tr(value);
@@ -139,6 +142,9 @@
   // ---------------------------------------------------------------------------
 
   function formatBytes(bytes) {
+    if (window.ProtonUtils && typeof window.ProtonUtils.formatBytes === "function") {
+      return window.ProtonUtils.formatBytes(bytes);
+    }
     if (!Number.isFinite(bytes) || bytes < 0) return "—";
     const units = ["B", "KiB", "MiB", "GiB", "TiB"];
     let value = bytes;
@@ -189,6 +195,9 @@
   }
 
   function formatUptime(seconds) {
+    if (window.ProtonUtils && typeof window.ProtonUtils.formatUptime === "function") {
+      return window.ProtonUtils.formatUptime(seconds);
+    }
     if (!Number.isFinite(seconds) || seconds < 0) return "—";
     const total = Math.floor(seconds);
     const days = Math.floor(total / 86400);
@@ -761,6 +770,9 @@ function computeProcessDeltas(topCpu, info) {
 
 // Форматирование скорости (bytes/sec → "1.2 Mbps", "24.5 Kbps", "500 B/s")
 function formatRate(bytesPerSec) {
+  if (window.ProtonUtils && typeof window.ProtonUtils.formatRate === "function") {
+    return window.ProtonUtils.formatRate(bytesPerSec);
+  }
   if (!Number.isFinite(bytesPerSec) || bytesPerSec < 0) return "0 B/s";
   if (bytesPerSec < 1024) return `${Math.round(bytesPerSec)} B/s`;
   if (bytesPerSec < 1024 * 1024) return `${(bytesPerSec / 1024).toFixed(1)} KB/s`;

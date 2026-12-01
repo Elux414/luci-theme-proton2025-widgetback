@@ -9,6 +9,12 @@
 (function () {
   "use strict";
 
+  // Дефолтный список сервисов — единый источник в ProtonUtils.
+  // Локальная константа — чтобы не плодить window.ProtonUtils.* в горячих путях.
+  const DEFAULT_SERVICES = (window.ProtonUtils && window.ProtonUtils.DEFAULT_SERVICES)
+    ? window.ProtonUtils.DEFAULT_SERVICES
+    : ["dnsmasq", "dropbear"];
+
   const DAEMON_CHECK_THROTTLE_MS = 30000;   // BUG-2
   const HEARTBEAT_PATH = '/tmp/proton2025-daemon.heartbeat';
   const HEARTBEAT_MAX_AGE = 30; // сек
@@ -212,6 +218,9 @@
     // ==================== Helpers ====================
 
     _safeGetItem(key) {
+      if (window.ProtonUtils && typeof window.ProtonUtils.safeGetItem === "function") {
+        return window.ProtonUtils.safeGetItem(key);
+      }
       try {
         return localStorage.getItem(key);
       } catch (e) {
@@ -220,6 +229,9 @@
     }
 
     _safeSetItem(key, value) {
+      if (window.ProtonUtils && typeof window.ProtonUtils.safeSetItem === "function") {
+        return window.ProtonUtils.safeSetItem(key, value);
+      }
       try {
         localStorage.setItem(key, value);
         return true;
@@ -742,6 +754,9 @@ _updateHistorySource() {
     }
 
     escapeHtml(value) {
+      if (window.ProtonUtils && typeof window.ProtonUtils.escapeHtml === "function") {
+        return window.ProtonUtils.escapeHtml(value);
+      }
       return String(value)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -876,17 +891,16 @@ _updateHistorySource() {
     // ==================== Локализация ====================
 
     _t(key) {
-      // Используем глобальную функцию из translations.js
+      if (window.ProtonUtils && typeof window.ProtonUtils.t === "function") {
+        return window.ProtonUtils.t(key);
+      }
       if (window.protonT) {
         return window.protonT(key);
       }
-
-      // Fallback на LuCI i18n
       if (window.L && L.tr) {
         const translated = L.tr(key);
         if (translated !== key) return translated;
       }
-
       return key;
     }
 
@@ -985,13 +999,13 @@ _updateHistorySource() {
     loadServices() {
       const saved = this._safeGetItem("proton-services-widget");
       // Если ничего не сохранено - показываем дефолтные сервисы
-      if (saved === null || saved === undefined) return ["dnsmasq", "dropbear"];
+      if (saved === null || saved === undefined) return DEFAULT_SERVICES.slice();
       // Если сохранён пустой массив - возвращаем пустой (пользователь специально очистил)
       try {
         const parsed = JSON.parse(saved);
         return this._normalizeServiceList(parsed);
       } catch (e) {
-        return ["dnsmasq", "dropbear"];
+        return DEFAULT_SERVICES.slice();
       }
     }
 
@@ -2567,6 +2581,9 @@ async _appendEvent(serviceName, type, hint, details) {
 
     // Локализация
     _t(key) {
+      if (window.ProtonUtils && typeof window.ProtonUtils.t === "function") {
+        return window.ProtonUtils.t(key);
+      }
       if (window.protonT) {
         return window.protonT(key);
       }
@@ -3351,11 +3368,11 @@ async _appendEvent(serviceName, type, hint, details) {
     getSelectedServices() {
       try {
         const raw = localStorage.getItem("proton-services-widget");
-        if (raw === null || raw === undefined) return ["dnsmasq", "dropbear"];
+        if (raw === null || raw === undefined) return DEFAULT_SERVICES.slice();
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : ["dnsmasq", "dropbear"];
+        return Array.isArray(parsed) ? parsed : DEFAULT_SERVICES.slice();
       } catch (e) {
-        return ["dnsmasq", "dropbear"];
+        return DEFAULT_SERVICES.slice();
       }
     },
 

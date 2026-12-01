@@ -13,7 +13,9 @@
   const TOGGLE_POLL_MS = 500;
   const STORAGE_KEY = "proton-apps-widget";
   const SERVICES_STORAGE_KEY = "proton-services-widget";
-  const DEFAULT_SERVICES = ["dnsmasq", "dropbear"];
+  const DEFAULT_SERVICES = (window.ProtonUtils && window.ProtonUtils.DEFAULT_SERVICES)
+    ? window.ProtonUtils.DEFAULT_SERVICES
+    : ["dnsmasq", "dropbear"];
   const LOG_LINES_DEFAULT = 20;
 
   // History: sample interval и retention.
@@ -63,6 +65,9 @@
   // ---------------------------------------------------------------------------
 
   function t(value) {
+    if (window.ProtonUtils && typeof window.ProtonUtils.t === "function") {
+      return window.ProtonUtils.t(value);
+    }
     if (typeof window.protonT === "function") return window.protonT(value);
     if (window.L && typeof L.tr === "function") {
       const tr = L.tr(value);
@@ -518,6 +523,9 @@
   }
 
   function formatUptime(seconds) {
+    if (window.ProtonUtils && typeof window.ProtonUtils.formatUptime === "function") {
+      return window.ProtonUtils.formatUptime(seconds, { includeSeconds: true });
+    }
     if (!Number.isFinite(seconds) || seconds < 0) return "—";
     const total = Math.floor(seconds);
     const days = Math.floor(total / 86400);
@@ -532,6 +540,9 @@
   }
 
   function escapeHtml(str) {
+    if (window.ProtonUtils && typeof window.ProtonUtils.escapeHtml === "function") {
+      return window.ProtonUtils.escapeHtml(str);
+    }
     return String(str).replace(/[&<>"']/g, function (c) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
     });

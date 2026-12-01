@@ -109,10 +109,13 @@
     return "proton-graph-status-unknown";
   }
 
-  /**
+    /**
    * Экранирование HTML (для текста в SVG).
    */
   function escapeHtml(value) {
+    if (window.ProtonUtils && typeof window.ProtonUtils.escapeHtml === "function") {
+      return window.ProtonUtils.escapeHtml(value);
+    }
     return String(value)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
