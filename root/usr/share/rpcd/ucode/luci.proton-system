@@ -351,12 +351,9 @@ function getTopProcesses(kind, limit) {
 		scanned++;
 
 		let pid = +name;
-		let pname = readProcName(pid);
-		if (!pname) continue;
-
 		push(procs, {
 			pid: pid,
-			name: pname,
+			name: '',                // заполним позже для топ-N
 			cpu_ticks: readProcCpu(pid) ?? 0,
 			rss_bytes: readProcRss(pid) ?? 0
 		});
@@ -364,6 +361,19 @@ function getTopProcesses(kind, limit) {
 
 	let byCpuTop = slice(sort(procs, function(a, b) { return b.cpu_ticks - a.cpu_ticks; }), 0, limit);
 	let byRamTop = slice(sort(procs, function(a, b) { return b.rss_bytes - a.rss_bytes; }), 0, limit);
+
+	// Дочитываем имя только для тех процессов, которые попали в топ.
+	// Один и тот же PID может быть и в cpu-топе, и в ram-топе — читаем один раз.
+	let nameCache = {};
+	let fillName = function(p) {
+		if (p.name) return;
+		if (nameCache[p.pid] != null) { p.name = nameCache[p.pid]; return; }
+		let n = readProcName(p.pid) ?? '?';
+		nameCache[p.pid] = n;
+		p.name = n;
+	};
+	for (let p in byCpuTop) fillName(p);
+	for (let p in byRamTop) fillName(p);
 
 	if (kind == 'all') {
 		return { processes_cpu: byCpuTop, processes_ram: byRamTop, kind: 'all' };
@@ -399,12 +409,22 @@ const PROCESS_NAME_MAP = {
 	sysntpd: 'ntpd'
 };
 
+let _bootTimeCache = { value: null, ts: 0 };
+
 function getBootTime() {
+	let now = time();
+	if (_bootTimeCache.value != null && (now - _bootTimeCache.ts) < 1) {
+		return _bootTimeCache.value;
+	}
+
 	let content = readFileContent('/proc/uptime');
 	if (!content) return null;
 	let parts = split(content, ' ');
 	let uptime = +(parts[0] ?? 0);
 	if (uptime != uptime) return null;
+
+	_bootTimeCache.value = uptime;
+	_bootTimeCache.ts = now;
 	return uptime;
 }
 

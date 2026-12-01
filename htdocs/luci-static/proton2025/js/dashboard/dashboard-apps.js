@@ -42,7 +42,6 @@
   let pollTimer = null;
   let visibilityHandler = null;
   let mounted = false;
-  let servicesGridWrapObserver = null;
   let rcInitRpc = null;
   let callGetServiceInfo = null;
   let callGetServiceLog = null;
@@ -2697,11 +2696,20 @@
       if (!document.hidden) pollStatuses();
     };
     document.addEventListener("visibilitychange", visibilityHandler);
+
+    // rAF-дроссель для resize: перетаскивание окна не должно
+    // вызывать полный рендер графика на каждое событие.
+    var resizeRenderQueued = false;
     window.addEventListener("resize", function () {
-      const c = document.getElementById("proton-dashboard-apps");
-      if (!c) return;
-      if (selectedService) return;
-      renderSummaryGraph(c);
+      if (resizeRenderQueued) return;
+      resizeRenderQueued = true;
+      requestAnimationFrame(function () {
+        resizeRenderQueued = false;
+        const c = document.getElementById("proton-dashboard-apps");
+        if (!c) return;
+        if (selectedService) return;
+        renderSummaryGraph(c);
+      });
     });
 
     return true;
@@ -2754,7 +2762,7 @@
           return;
         }
         window.ProtonServicesHistory.loadEvents(summaryGraphPeriodSec * 1000)
-          .then(function () { renderSummaryGraph(card); })
+          .then(function () { renderSummaryEventsOnly(card); })
           .catch(function () {});
       }, 30000);
     }
@@ -2931,6 +2939,47 @@
       visibleEvents = [];
     }
 
+    renderSummaryEventsOnly(card, visibleEvents, eventsContainer, width);
+  }
+
+  // Обновляет ТОЛЬКО таймлайн событий (и связанные детали/footer).
+  // Вызывается:
+  //   - из renderSummaryGraph (полный рендер: график + события + footer);
+  //   - из summaryEventsTimer (только события, без перерисовки графика).
+  // Параметры visibleEvents/eventsContainer/width опциональны: если не переданы,
+  // функция сама их вычислит из card (нужно для summaryEventsTimer).
+  function renderSummaryEventsOnly(card, visibleEvents, eventsContainer, width) {
+    if (!card) return;
+
+    const windowMs = summaryGraphPeriodSec * 1000;
+
+    if (eventsContainer === undefined) {
+      eventsContainer = card.querySelector('[data-role="summary-events"]');
+    }
+    if (width === undefined) {
+      const graphContainer = card.querySelector('[data-role="summary-graph"]');
+      width = (graphContainer && graphContainer.clientWidth) || 400;
+    }
+
+    if (visibleEvents === undefined) {
+      let allEvents = [];
+      try {
+        if (window.ProtonServicesHistory
+          && typeof window.ProtonServicesHistory.getCachedEvents === "function") {
+          allEvents = window.ProtonServicesHistory.getCachedEvents();
+        }
+      } catch (e) {
+        allEvents = [];
+      }
+      const nowSec = Math.floor(Date.now() / 1000);
+      const startSec = nowSec - Math.floor(windowMs / 1000);
+      visibleEvents = allEvents.filter((e) => {
+        if (!Array.isArray(e) || e.length < 3) return false;
+        const ts = Number(e[0]);
+        return Number.isFinite(ts) && ts >= startSec && ts <= nowSec;
+      });
+    }
+
     if (eventsContainer) {
       const eventsWidth = eventsContainer.clientWidth || width;
       window.ProtonServicesGraph.renderEventTimeline(
@@ -2955,6 +3004,7 @@
       renderSummaryEventDetails(card);
     }
 
+    const footer = card.querySelector('[data-role="summary-footer"]');
     if (footer) {
       updateSummaryGraphFooter(footer, visibleEvents);
     }
@@ -3109,10 +3159,6 @@
     if (visibilityHandler) {
       document.removeEventListener("visibilitychange", visibilityHandler);
       visibilityHandler = null;
-    }
-    if (servicesGridWrapObserver) {
-      servicesGridWrapObserver.disconnect();
-      servicesGridWrapObserver = null;
     }
   }
 
