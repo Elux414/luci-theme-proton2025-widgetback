@@ -1,6 +1,7 @@
 /**
  * Proton2025 Theme - Client-side Router (SPA navigation)
- * Copyright 2025-2026 ChesterGoodiny
+ * Original project: Copyright 2025-2026 ChesterGoodiny
+ * Fork modifications and additions: Copyright 2026 Elux414.
  * Licensed under the Apache License, Version 2.0
  * See LICENSE and NOTICE for details.
  *
@@ -34,7 +35,7 @@
  *   • navigation.addEventListener('navigate', ...) перехватывает переходы
  *     на обслуживаемые URL; всё остальное — обычная полная загрузка (MPA).
  *   • teardown уходящей страницы: сброс Poll-очереди, инвалидация UCI-кэша,
- *     закрытие модалок.
+ *     закрытие модалок, уведомление модулей темы (proton-spa-teardown).
  *   • staged render: инстанцируем view штатным механизмом LuCI
  *     (ui.instantiateView / new constructor()); #view НЕ пересоздаём —
  *     View рендерит в живой #view через dom.content, идентичность узла
@@ -110,19 +111,10 @@
   }
 
   function init() {
-    if (!hasNavigationApi()) {
-      console.info(
-        "[Proton2025 router] Navigation API недоступен — остаёмся в MPA-режиме.",
-      );
-      return;
-    }
-
-    if (!routerEnabled()) {
-      console.info(
-        "[Proton2025 router] Клиентский роутинг выключен (тумблер OFF) — MPA-режим.",
-      );
-      return;
-    }
+    // MPA-режим — штатное состояние (тумблер выключен по умолчанию, в части
+    // браузеров нет Navigation API), поэтому без сообщений в консоль на
+    // каждой странице.
+    if (!hasNavigationApi() || !routerEnabled()) return;
 
     var missing = contractMissing();
     if (missing.length) {
@@ -144,8 +136,6 @@
   var _inflight = false;
 
   var _seen = null;
-
-  var NODE_BLACKLIST = ["admin/network/firewall", "admin/network/network"];
 
   var PER_PAGE_STYLES = [
     ["cascade-dashboard.css", [["^", "admin-dashboard"]]],
@@ -184,10 +174,13 @@
     ["cascade-repokeys.css", [["=", "admin-system-admin-repokeys"]]],
     ["cascade-routes.css", [["=", "admin-status-routes"]]],
     ["cascade-startup.css", [["=", "admin-system-startup"]]],
+    ["cascade-statistics.css", [["^", "admin-statistics-graphs"]]],
     ["cascade-status.css", [["^", "admin-status"]]],
     ["cascade-system.css", [["=", "admin-system-system"]]],
+    ["cascade-tachyon.css", [["^", "admin-services-tachyon"]]],
     ["cascade-temperature.css", [["=", "admin-status-realtime-temperature"]]],
     ["cascade-wifihistory.css", [["=", "admin-status-wifihistory"]]],
+    ["cascade-package-manager.css", [["=", "admin-system-package-manager"]]],
   ];
 
   function pageStyleMatches(page, conditions) {
@@ -289,7 +282,14 @@
             var timer = setTimeout(done, 2500);
             style.rel = "stylesheet";
             style.media = "screen";
-            style.href = mediaBase + "/css/pages/" + filename;
+            // Same cache key as the stylesheets header.ut prints, otherwise a
+            // client-side navigation could reuse a stale copy after an update.
+            var version = (window.L && L.env && L.env.resource_version) || "";
+            style.href =
+              mediaBase +
+              "/css/pages/" +
+              filename +
+              (version ? "?v=" + encodeURIComponent(version) : "");
             style.dataset.protonSpaPerpage = "true";
             style.onload = done;
             style.onerror = done;
@@ -396,20 +396,12 @@
     return null;
   }
 
-  function isBlacklistedRoute(route) {
-    for (var i = 0; i < NODE_BLACKLIST.length; i++) {
-      if (route.indexOf(NODE_BLACKLIST[i]) === 0) return true;
-    }
-    return false;
-  }
-
   function describeNode(tree, node, pathSegments) {
     var L = window.L;
     if (!node || !L.isObject(node.action)) return null;
 
     var requestedSegments = pathSegments.slice();
     var requestedRoute = requestedSegments.join("/");
-    if (isBlacklistedRoute(requestedRoute)) return null;
 
     var resolvedNode = node;
     var resolvedSegments = requestedSegments;
@@ -429,8 +421,7 @@
         !resolvedNode ||
         !L.isObject(resolvedNode.action) ||
         resolvedNode.action.type !== "view" ||
-        resolvedNode.satisfied === false ||
-        isBlacklistedRoute(resolvedSegments.join("/"))
+        resolvedNode.satisfied === false
       ) {
         return null;
       }
@@ -540,6 +531,13 @@
   function teardownCurrentPage() {
     var L = window.L;
 
+    // Уведомляем модули темы (dashboard-*, services-*, overview-*) о смене
+    // страницы — они снимут observer'ы/таймеры, привязанные к старому DOM.
+    try {
+      window.dispatchEvent(new CustomEvent("proton-spa-teardown"));
+    } catch (e) {
+    }
+
     try {
       if (L.Poll && L.Poll.queue) {
         L.Poll.queue.length = 0;
@@ -584,8 +582,20 @@
           return instantiateView(nodeInfo);
         });
       })
-      .then(function () {
+      .then(function (result) {
         if (myGen !== _gen) return;
+
+        // Если view не отрисовался (пустой результат — например, CGI-страница
+        // не смогла отрендериться через ui.instantiateView), уходим в MPA.
+        if (!result) {
+          console.warn(
+            "[Proton2025 router] view не отрисовался (empty result), fallback на MPA: " +
+              nodeInfo.url,
+          );
+          _inflight = false;
+          window.location.href = nodeInfo.url;
+          return;
+        }
 
         _seen.add(nodeInfo.viewPath);
         _inflight = false;

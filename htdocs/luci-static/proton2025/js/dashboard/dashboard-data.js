@@ -78,9 +78,11 @@
       throw new Error("LuCI RPC API is not ready");
 
     let selectedWan = null;
-    try {
-        selectedWan = localStorage.getItem('proton-wan-interface');
-    } catch(e) {}
+    if (window.ProtonUtils && window.ProtonUtils.safeGetItem) {
+        selectedWan = window.ProtonUtils.safeGetItem('proton-wan-interface');
+    } else {
+        try { selectedWan = localStorage.getItem('proton-wan-interface'); } catch (e) {}
+    }
 
     const interfaces = await L.resolveDefault(callInterfaceDump(), []);
     

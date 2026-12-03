@@ -2666,5 +2666,28 @@ async _appendEvent(serviceName, type, hint, details) {
         if (e.key === "proton-services-widget") callback();
       });
     },
+
+    // MFP: пересоздание сервисного виджета после SPA-перехода.
+    restartWidget() {
+      if (window.protonServicesWidget && typeof window.protonServicesWidget.stop === "function") {
+        try { window.protonServicesWidget.stop(); } catch (e) {}
+      }
+      window.__protonAppsStarted = false;
+      // initWidget определён в этом же IIFE — прямой вызов.
+      if (typeof initWidget === "function") initWidget();
+    },
   };
+
+  // MFP: подписки на события роутера.
+  window.addEventListener("proton-spa-teardown", function () {
+    if (window.protonServicesWidget && typeof window.protonServicesWidget.stop === "function") {
+      try { window.protonServicesWidget.stop(); } catch (e) {}
+    }
+  });
+  window.addEventListener("proton-spa-navigated", function () {
+    // initWidget создаст виджет заново, если новая страница — overview.
+    setTimeout(function () {
+      if (typeof initWidget === "function") initWidget();
+    }, 60);
+  });
 })();

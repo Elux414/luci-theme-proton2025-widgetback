@@ -1694,11 +1694,6 @@
       }, 120);
     }
 
-    function onNewPage() {
-      setTimeout(updateAll, 250);
-      setTimeout(updateAll, 1200);
-    }
-
     function init() {
       updateAll();
       var mo = registerObserver(
@@ -1732,7 +1727,10 @@
             attributes: true,
             attributeFilter: ["title"],
           });
-          updateAll();
+          // Дважды: сразу (если DOM готов) и через 1200 мс (LuCI дорисует
+          // прогрессбары асинхронно). Только для system-software.
+          setTimeout(updateAll, 250);
+          setTimeout(updateAll, 1200);
         } else {
           mo.disconnect();
         }
@@ -1742,7 +1740,6 @@
       window.addEventListener("resize", schedule);
       onDataPageChange(function () {
         syncProgressBarObserver();
-        onNewPage();
       });
       window.addEventListener("load", updateAll);
     }

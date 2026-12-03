@@ -798,4 +798,15 @@
       setTimeout(boot, 100);
     }
   }
+
+  // MFP: при SPA-переходе снимаем виджет температуры, на новой странице
+  // пересоздаём, если новая страница — overview.
+  window.addEventListener("proton-spa-teardown", function () {
+    if (window.protonTemperatureWidget && typeof window.protonTemperatureWidget.stop === "function") {
+      try { window.protonTemperatureWidget.stop(); } catch (e) {}
+    }
+  });
+  window.addEventListener("proton-spa-navigated", function () {
+    setTimeout(boot, 60);
+  });
 })();

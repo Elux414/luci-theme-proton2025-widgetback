@@ -1302,6 +1302,9 @@
 		tipRow = null; rowRefs.clear(); listSignature = "";
 		const ov = document.querySelector(".proton-hosts-modal-overlay");
 		if (ov) ov.remove();
+		// MFP: obs держит observer на старом #maincontent — снимаем.
+		try { obs.disconnect(); } catch (e) {}
+		obs.__protonObserved = false;
 	}
 	function boot() {
 		const card = document.getElementById("proton-dashboard-hosts");
@@ -1320,11 +1323,27 @@
 	});
 	function start() {
 		boot();
+		// MFP: если SPA-переход уже случился (unmount), заново не стартуем.
+		if (obs.__protonObserved) return;
 		obs.observe(document.getElementById("maincontent") || document.body,
 			{ childList: true, subtree: true });
+		obs.__protonObserved = true;
 	}
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
 	else start();
-	window.addEventListener("proton-spa-navigated", () => { unmount(); setTimeout(boot, 60); });
-	window.addEventListener("pagehide", unmount);
+	window.addEventListener("proton-spa-teardown", () => {
+		unmount();
+		// MFP: снимаем observer со старого #maincontent.
+		try { obs.disconnect(); } catch (e) {}
+		obs.__protonObserved = false;
+	});
+	window.addEventListener("proton-spa-navigated", () => {
+		unmount();
+		setTimeout(start, 60);
+	});
+	window.addEventListener("pagehide", () => {
+		unmount();
+		try { obs.disconnect(); } catch (e) {}
+		obs.__protonObserved = false;
+	});
 })();

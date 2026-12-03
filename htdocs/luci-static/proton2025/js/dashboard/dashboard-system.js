@@ -6,11 +6,6 @@
  * Licensed under the Apache License, Version 2.0
  * See LICENSE and NOTICE for details.
  *
- * KeeneticOS-style system card:
- *   - CPU load (%) with progress bar
- *   - RAM usage (%) with progress bar
- *   - Uptime, Load average, Model, OpenWrt version, Architecture
- *
  * Data sources:
  *   - luci.proton-system.getCpuUsage   → live CPU %
  *   - luci.proton-system.getSystemInfo → model, release, arch, target
@@ -1742,6 +1737,15 @@ function buildNetworkSparkline(hist) {
     start,
     stop,
   };
+
+  // MFP: при SPA-переходе снимаем таймеры/observer'ы. На новой странице
+  // init() пересоздаст карточку, если это overview.
+  window.addEventListener("proton-spa-teardown", function () {
+    try { stop(); } catch (e) {}
+  });
+  window.addEventListener("proton-spa-navigated", function () {
+    setTimeout(init, 60);
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

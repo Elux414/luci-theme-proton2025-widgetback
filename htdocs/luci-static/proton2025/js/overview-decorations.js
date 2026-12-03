@@ -1,6 +1,7 @@
 /**
  * Proton2025 - Overview Decorations
- * Copyright 2025-2026 ChesterGoodiny
+ * Original project: Copyright 2025-2026 ChesterGoodiny
+ * Fork modifications and additions: Copyright 2026 Elux414.
  * Licensed under the Apache License, Version 2.0
  * See LICENSE and NOTICE for details.
  *
@@ -493,6 +494,8 @@
       let observer = null;
       let lastEnhanceTime = 0;
       const enhanceThrottle = 200; // Минимальный интервал между обновлениями
+      // MFP: если SPA-переход уже случился, не стартуем observer на старом DOM.
+      if (window.__protonOverviewDecorationsStopped) return;
 
       function throttledEnhance() {
         const now = Date.now();
@@ -601,6 +604,10 @@
   }
 
   function initChannelAnalysisEnhancements() {
+    // MFP: на не-overview страницах этот модуль всё равно не найдёт
+    // channel_graph, но observer утечёт — поэтому не стартуем.
+    if (window.__protonOverviewDecorationsStopped) return;
+
     const pendingTimers = [];
     const cleanupTimers = () => {
       pendingTimers.forEach((timer) => clearTimeout(timer));
@@ -680,6 +687,31 @@
     initLoadAverageEnhancement();
     initChannelAnalysisEnhancements();
   }
+
+  // MFP: при SPA-переходе снимаем observer'ы, которые смотрят на старый DOM.
+  // Повторно инициализируемся на новой странице, если это overview.
+  window.addEventListener("proton-spa-teardown", function () {
+    try { stopOverviewArchitectureObserver(); } catch (e) {}
+    // load-average и channel-analysis observer'ы живут в своих pagehide-хуках;
+    // при SPA-переходе они утекут, если не снять. Экспонируем "останов" через
+    // глобальный флаг — см. ниже.
+    window.__protonOverviewDecorationsStopped = true;
+  });
+
+  window.addEventListener("proton-spa-navigated", function () {
+    window.__protonOverviewDecorationsStopped = false;
+    if (!isOverviewPage()) return;
+    // Переинициализация: сбрасываем кэш systemInfo/boardInfo, чтобы не показывать
+    // данные со старой страницы (на новой странице может быть другая таблица).
+    overviewSystemInfo = null;
+    overviewSystemInfoPromise = null;
+    overviewBoardInfo = null;
+    overviewBoardInfoPromise = null;
+    overviewSystemInfoUnavailable = false;
+    loadAvgNode = null;
+    loadAvgRefs = [];
+    setTimeout(initOverviewDecorations, 100);
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initOverviewDecorations);

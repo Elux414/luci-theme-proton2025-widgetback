@@ -1006,8 +1006,54 @@
     };
     window.addEventListener("resize", onResize);
 
+    // MFP: при SPA-переходе снимаем observer и resize-обработчик до того,
+    // как LuCI пересоздаст #view. Повторно стартуем на proton-spa-navigated,
+    // если новая страница — overview.
+    const onSpaTeardown = () => {
+        if (layoutObserver) {
+            layoutObserver.disconnect();
+            layoutObserver = null;
+        }
+        window.removeEventListener("resize", onResize);
+        if (editMode) exitEditMode();
+        
+        // КРИТИЧНО ДЛЯ SPA: возвращаем LuCI контроль над #view.
+        // Сносим нашу сетку, а все узлы (виджеты и секции LuCI) возвращаем 
+        // в #view, иначе LuCI не сможет отрисовать новую страницу.
+        if (gridRoot && gridRoot.parentNode) {
+            const parent = gridRoot.parentNode;
+            while (gridRoot.firstChild) {
+                parent.insertBefore(gridRoot.firstChild, gridRoot);
+            }
+            parent.removeChild(gridRoot);
+            gridRoot = null;
+        }
+        const view = document.getElementById(VIEW_ID);
+        if (view) view.style.display = ""; // Показываем #view обратно
+        
+        const widgetsSection = document.querySelector(".proton-widgets-section");
+        if (widgetsSection) widgetsSection.style.display = ""; 
+        
+        mounted = false;
+        lastRenderedSignature = "";
+    };
+    const onSpaNavigated = () => {
+        if (!isOverviewPage()) return;
+        if (!mounted) mounted = true;
+        currentLayout = loadLayout();
+        isMobile = window.matchMedia("(max-width: 800px)").matches;
+        // buildLayout сам вызовет ensureGridRoot() и пересоберёт сетку.
+        buildLayout();
+        bindEditButton();
+        startObserver();
+    };
+    window.addEventListener("proton-spa-teardown", onSpaTeardown);
+    window.addEventListener("proton-spa-navigated", onSpaNavigated);
+
     window.addEventListener("pagehide", () => {
         window.removeEventListener("resize", onResize);
+        window.removeEventListener("proton-spa-teardown", onSpaTeardown);
+        window.removeEventListener("proton-spa-navigated", onSpaNavigated);
     }, { once: true });
   }
 
@@ -1023,6 +1069,7 @@
 
   function stop() {
     mounted = false;
+    lastRenderedSignature = "";
     if (layoutObserver) { layoutObserver.disconnect(); layoutObserver = null; }
     if (gridRoot && gridRoot.parentNode) {
       const parent = gridRoot.parentNode;

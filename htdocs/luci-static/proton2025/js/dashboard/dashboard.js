@@ -324,10 +324,9 @@
         console.warn("[Proton2025] Failed to load interfaces for WAN settings:", e);
       }
 
-      // Fallback: если dump вернул пусто — берём имена из сети через ubus call network.interface dump через system?
-      // Нет. Просто показываем подсказку в модалке, если пусто.
-
-      const currentWan = localStorage.getItem('proton-wan-interface') || '';
+      const currentWan = (window.ProtonUtils && window.ProtonUtils.safeGetItem
+          ? window.ProtonUtils.safeGetItem('proton-wan-interface')
+          : (function(){ try { return localStorage.getItem('proton-wan-interface'); } catch(e){ return null; } })()) || '';
 
       // Создаём модалку
       const overlay = document.createElement("div");
@@ -377,19 +376,35 @@
 
       requestAnimationFrame(() => overlay.classList.add("is-open"));
 
+      // MFP: снимаем esc-обработчик при любом закрытии (кнопка/overlay/Escape),
+      // иначе обработчики копятся при повторном открытии модалки.
+      let escListener = null;
       const closeModal = () => {
+        if (escListener) {
+          document.removeEventListener("keydown", escListener);
+          escListener = null;
+        }
         overlay.classList.remove("is-open");
         setTimeout(() => overlay.remove(), 220);
       };
 
       modal.querySelector('[data-action="cancel"]').addEventListener("click", closeModal);
       overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
-      document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { closeModal(); document.removeEventListener("keydown", esc); } });
+      escListener = function (e) {
+        if (e.key === "Escape") {
+          closeModal();
+        }
+      };
+      document.addEventListener("keydown", escListener);
 
       modal.querySelector('[data-action="save"]').addEventListener("click", async () => {
 	  const val = modal.querySelector('#proton-wan-select').value;
 
-	  localStorage.setItem('proton-wan-interface', val);
+	  if (window.ProtonUtils && window.ProtonUtils.safeSetItem) {
+	      window.ProtonUtils.safeSetItem('proton-wan-interface', val);
+	  } else {
+	      try { localStorage.setItem('proton-wan-interface', val); } catch (e) {}
+	  }
 
       let savedToUci = false;
 		if (window.protonSettingsSync
@@ -401,7 +416,7 @@
         } catch (e) {}
     }
 
-	    if (!savedToUci && window.protonServicesApi) {
+	    if (!savedToUci && window.ProtonServicesApi) {
         // Не критично: локально сохранено, UCI догонит по syncFromUci.
         console.warn('[Proton2025] WAN interface saved locally, UCI not confirmed');
         }
@@ -462,4 +477,15 @@
   } else {
     initDashboard();
   }
+
+  // MFP: при SPA-переходе снимаем таймер и visibilitychange, потом init заново
+  // (init проверит isOverviewPage и не смонтируется на не-overview).
+  window.addEventListener("proton-spa-teardown", function () {
+    if (window.protonInternetWidget && typeof window.protonInternetWidget.stop === "function") {
+      window.protonInternetWidget.stop();
+    }
+  });
+  window.addEventListener("proton-spa-navigated", function () {
+    setTimeout(initDashboard, 60);
+  });
 })();
