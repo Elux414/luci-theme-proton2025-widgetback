@@ -1016,23 +1016,29 @@
         }
         window.removeEventListener("resize", onResize);
         if (editMode) exitEditMode();
+
+        // КРИТИЧНО ДЛЯ SPA: LuCI рендерит новые страницы внутрь #view, 
+        // но не очищает его. Если оставить там наши виджеты или старые 
+        // секции Overview, они "залипнут" на новой странице. 
+        // Поэтому полностью уничтожаем нашу сетку и всё внутри #view.
         
-        // КРИТИЧНО ДЛЯ SPA: возвращаем LuCI контроль над #view.
-        // Сносим нашу сетку, а все узлы (виджеты и секции LuCI) возвращаем 
-        // в #view, иначе LuCI не сможет отрисовать новую страницу.
         if (gridRoot && gridRoot.parentNode) {
-            const parent = gridRoot.parentNode;
-            while (gridRoot.firstChild) {
-                parent.insertBefore(gridRoot.firstChild, gridRoot);
-            }
-            parent.removeChild(gridRoot);
+            gridRoot.parentNode.removeChild(gridRoot);
             gridRoot = null;
         }
+
         const view = document.getElementById(VIEW_ID);
-        if (view) view.style.display = ""; // Показываем #view обратно
-        
+        if (view) {
+            view.style.display = "";
+            // Полная очистка: LuCI должен получить пустой контейнер.
+            view.innerHTML = "";
+        }
+
+        // Принудительно удаляем контейнер виджетов, если он был создан вне сетки
         const widgetsSection = document.querySelector(".proton-widgets-section");
-        if (widgetsSection) widgetsSection.style.display = ""; 
+        if (widgetsSection && widgetsSection.parentNode) {
+            widgetsSection.parentNode.removeChild(widgetsSection);
+        }
         
         mounted = false;
         lastRenderedSignature = "";
