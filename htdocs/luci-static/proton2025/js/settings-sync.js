@@ -424,7 +424,35 @@
     },
 
     resetToDefaults: async function () {
-      // ... оставляем как было ...
+      try {
+        // 1. Вызываем RPC-метод resetSettings (сбрасывает UCI proton2025.settings)
+        const result = await callSettingsRpc("resetSettings", {});
+        const payload = result?.result?.[1];
+
+        if (!payload?.success) {
+          console.warn("[Proton2025] resetToDefaults RPC failed:", payload);
+          // Не прерываем, просто чистим локально
+        }
+      } catch (err) {
+        console.warn("[Proton2025] resetToDefaults RPC error:", err);
+      }
+
+      // 2. Очищаем все ключи темы в localStorage, начинающиеся с "proton-"
+      try {
+        const keysToRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith("proton-")) {
+            keysToRemove.push(key);
+          }
+        }
+        keysToRemove.forEach((key) => localStorage.removeItem(key));
+        console.info("[Proton2025] LocalStorage keys cleared:", keysToRemove.length);
+      } catch (e) {
+        console.warn("[Proton2025] Failed to clear localStorage:", e);
+      }
+
+      // 3. Перезагружаем страницу, чтобы тема применила дефолты
       window.location.reload();
     },
   };

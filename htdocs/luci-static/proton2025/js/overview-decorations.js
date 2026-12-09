@@ -587,19 +587,21 @@
       };
       document.addEventListener("visibilitychange", onVisibilityChange);
 
-      window.addEventListener(
-        "pagehide",
-        () => {
-          clearInterval(initCheck);
-          window.removeEventListener("hashchange", onHashChange);
-          document.removeEventListener("visibilitychange", onVisibilityChange);
-          if (observer) {
-            observer.disconnect();
-            observer = null;
-          }
-        },
-        { once: true },
-      );
+      // MFP: снимаем все обработчики при SPA-переходе.
+      const cleanup = () => {
+        clearInterval(initCheck);
+        window.removeEventListener("hashchange", onHashChange);
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+        if (observer) {
+          observer.disconnect();
+          observer = null;
+        }
+        // L.poll.add не имеет обратного метода в LuCI, но функции
+        // сами проверяют наличие таблицы и не падают.
+      };
+
+      window.addEventListener("pagehide", cleanup, { once: true });
+      window.addEventListener("proton-spa-teardown", cleanup, { once: true });
     }
   }
 

@@ -1,6 +1,7 @@
 /**
  * Proton2025 - LuCI Menu Integration (theme settings UI)
- * Copyright 2025-2026 ChesterGoodiny
+ * Original project: Copyright 2025-2026 ChesterGoodiny
+ * Fork modifications and additions: Copyright 2026 Elux414.
  * Licensed under the Apache License, Version 2.0
  * See LICENSE and NOTICE for details.
  *
@@ -1322,6 +1323,19 @@ return baseclass.extend({
           "proton-services-log",
           "proton-log-highlight",
           "proton-custom-font",
+          "proton-services-widget",
+          "proton-temp-widget-enabled",
+          "proton-services-deep-check",
+          "proton-apps-widget",
+          "proton-network-selected",
+          "proton-network-aliases",
+          "proton-wan-interface",
+          "proton-hosts-filter",
+          "proton-host-aliases",
+          "proton-hosts-custom-subnets",
+          "proton-hosts-prefs",
+          "proton-overview-layout",
+          "proton-client-routing"
         ];
         const showBackupStatus = (msg, isError) => {
           if (typeof L !== "undefined" && L.ui && L.ui.addNotification) {

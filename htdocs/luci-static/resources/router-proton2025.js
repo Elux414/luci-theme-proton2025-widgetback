@@ -406,7 +406,15 @@
     var resolvedNode = node;
     var resolvedSegments = requestedSegments;
 
-    if (node.action.type === "view") {
+    // Разрешаем Overview (он имеет type "template" и путь admin/status/overview)
+    var isOverviewTemplate = 
+      node.action.type === "template" && 
+      node.action.path === "admin_status/index";
+
+    if (isOverviewTemplate) {
+      // Для Overview мы не делаем resolveSegs, просто используем как есть
+      if (node.satisfied === false) return null;
+    } else if (node.action.type === "view") {
       if (node.satisfied === false) return null;
     } else if (
       node.action.type === "alias" ||
@@ -437,10 +445,16 @@
     }
     if (!url) return null;
 
+    // Для template-страниц (Overview) viewPath должен быть без префикса "admin_"
+    var viewPath = resolvedNode.action.path;
+    if (isOverviewTemplate && viewPath.indexOf("admin_") === 0) {
+      viewPath = viewPath.substring(6); // убираем "admin_"
+    }
+
     return {
       url: url,
       route: requestedRoute,
-      viewPath: resolvedNode.action.path,
+      viewPath: viewPath,
       title: resolvedNode.title || requestedRoute,
       pathSegments: resolvedSegments.slice(),
     };

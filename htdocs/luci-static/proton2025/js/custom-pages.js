@@ -360,6 +360,35 @@
 
     onDataPageChange(applyCustomPageClass);
 
+    function cleanupSpaLeftovers() {
+      var dp = document.body.dataset.page || "";
+      var isOverview = dp === "admin-status-overview" || window.location.pathname.includes("/admin/status/overview");
+      
+      if (!isOverview) {
+        var dashHeader = document.querySelector(".proton-dashboard-section");
+        if (dashHeader && dashHeader.parentNode) {
+            dashHeader.parentNode.removeChild(dashHeader);
+        }
+        
+        var luciH2s = document.querySelectorAll('h2[name="content"]');
+        luciH2s.forEach(function(h2) {
+            if (h2.textContent.trim() === "Статус" || h2.textContent.trim() === "Status") {
+                h2.remove();
+            }
+        });
+        
+        var allH2s = document.querySelectorAll("#maincontent h2");
+        allH2s.forEach(function(h2) {
+            if (h2.textContent.trim() === "Панель управления" || h2.textContent.trim() === "Control Panel") {
+                h2.remove();
+            }
+        });
+      }
+    }
+
+    window.addEventListener("proton-spa-navigated", cleanupSpaLeftovers);
+    setTimeout(cleanupSpaLeftovers, 100);
+
     var contentObserver = registerObserver(
       new MutationObserver(function () {
         debouncedNameColUpdate();
