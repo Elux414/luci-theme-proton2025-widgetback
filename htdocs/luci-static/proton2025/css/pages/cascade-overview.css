@@ -296,7 +296,7 @@ body[data-page=admin-status-overview] #maincontent>h2,
 body[data-page=admin-status-overview] #view>h2,
 body[data-page=admin-status-overview] .cbi-section .cbi-title h3>span.label[data-indicator=poll-status],
 body[data-page=admin-status-overview] .proton-dashboard-section>h2,
-body[data-page=admin-status-overview] .proton-widgets-section>h2 { {
+body[data-page=admin-status-overview] .proton-widgets-section>h2 {
     display: none!important
 }
 
@@ -306,6 +306,12 @@ body[data-page=admin-status-overview] #proton-overview-edit-btn {
 
 body[data-page=admin-status-overview] .cbi-section .cbi-title h3 {
     justify-content: flex-start!important
+}
+
+/* Moved from cascade.css (Phase 2B-4): overview grid — hide <br> in network ifacebox */
+#proton-overview-grid .proton-overview-cell>.cbi-section[data-proton-layout-tag=network] .ifacebox-body>span>br,
+.proton-overview-cell.is-hidden {
+    display: none!important
 }
 
 @media (max-width: 800px) {

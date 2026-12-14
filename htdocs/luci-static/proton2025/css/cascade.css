@@ -13062,13 +13062,14 @@ body.login-page .login-password-toggle,body.login-page .login-password-toggle:ac
     padding: 16px;
     border: 1px dashed var(--proton-border);
     color: var(--proton-text-secondary);
-#proton-overview-grid .proton-overview-cell>.cbi-section[data-proton-layout-tag=network] .ifacebox-body>span>br,
-.proton-overview-cell.is-hidden {
-    display: none!important
-}
     font-size: .9rem;
     text-align: center;
     opacity: .7
+}
+
+#proton-overview-grid .proton-overview-cell>.cbi-section[data-proton-layout-tag=network] .ifacebox-body>span>br,
+.proton-overview-cell.is-hidden {
+    display: none!important
 }
 
 
@@ -18057,4 +18058,3 @@ html body #proton-temp-widget,html body .proton-dashboard-internet {
         gap: 5px!important
     }
 }
-

@@ -284,7 +284,7 @@ body {
 	}
 }
 </style>
-{% let __pv = "2.0r"; %}
+{% let __pv = "2.0s"; %}
 <link rel="stylesheet" media="screen" fetchpriority="high" href="{{ media }}/css/cascade.css?v={{ __pv }}" />
 {#
    Фаза 2B-3: пофайловый per-page CSS. cascade.css содержит только общие
@@ -304,6 +304,7 @@ body {
 		['cascade-filemanager.css', [['=', 'admin-system-filemanager']]],
 		['cascade-leds.css',        [['=', 'admin-system-leds']]],
 		['cascade-logs.css',        [['*', 'logs'], ['*', 'syslog'], ['*', 'dmesg']]],
+		['cascade-network-network.css', [['^', 'admin-network-network']]],
 		['cascade-overview.css',    [['=', 'admin-status-overview']]],
 		['cascade-passwall2.css',   [['^', 'admin-services-passwall2']]],
 		['cascade-processes.css',   [['=', 'admin-status-processes']]],
@@ -316,7 +317,8 @@ body {
 		['cascade-status.css',      [['^', 'admin-status']]],
 		['cascade-system.css',      [['=', 'admin-system-system']]],
 		['cascade-temperature.css', [['=', 'admin-status-realtime-temperature']]],
-		['cascade-wifihistory.css', [['=', 'admin-status-wifihistory']]]
+		['cascade-wifihistory.css', [['=', 'admin-status-wifihistory']]],
+		['cascade-network-wireless.css', [['=', 'admin-network-wireless']]]
 	];
 
 	for (let entry in __perpage) {

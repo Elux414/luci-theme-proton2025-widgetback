@@ -1,0 +1,25 @@
+/*
+ * cascade-network-network.css — страница редактирования сетевых интерфейсов
+ * (body[data-page^="admin-network-network"]). Извлечено из cascade.css
+ * (Phase 2B-4), грузится только на своей странице через реестр header.ut.
+ * Общие #modal_overlay-фолбэки остались в cascade.css.
+ */
+
+body[data-page=admin-network-network] input[id*=".clientid"],
+body[data-page=admin-network-network] input[id*=".duid"],
+body[data-page=admin-network-network] input[id*=".iaid"] {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: "SF Mono",Monaco,"Cascadia Code",monospace
+}
+
+body[data-page=admin-network-network] .cbi-value-field:has(input[id*=".clientid"]),
+body[data-page=admin-network-network] .cbi-value-field:has(input[id*=".duid"]),
+body[data-page=admin-network-network] .cbi-value-field:has(input[id*=".iaid"]) {
+    min-width: 0;
+    max-width: 100%
+}
