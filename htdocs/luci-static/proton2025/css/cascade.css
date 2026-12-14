@@ -10031,7 +10031,9 @@ body.proton-log-fs-active #maincontainer {
     background-color: #8959a8!important
 }
 
-#modal_overlay input[id*=".clientid"],#modal_overlay input[id*=".duid"],#modal_overlay input[id*=".iaid"],body[data-page=admin-network-network] input[id*=".clientid"],body[data-page=admin-network-network] input[id*=".duid"],body[data-page=admin-network-network] input[id*=".iaid"] {
+#modal_overlay input[id*=".clientid"],
+#modal_overlay input[id*=".duid"],
+#modal_overlay input[id*=".iaid"] {
     box-sizing: border-box;
     max-width: 100%;
     min-width: 0;
@@ -10041,10 +10043,13 @@ body.proton-log-fs-active #maincontainer {
     font-family: "SF Mono",Monaco,"Cascadia Code",monospace
 }
 
-#modal_overlay .cbi-value-field:has(input[id*=".clientid"]),#modal_overlay .cbi-value-field:has(input[id*=".duid"]),#modal_overlay .cbi-value-field:has(input[id*=".iaid"]),body[data-page=admin-network-network] .cbi-value-field:has(input[id*=".clientid"]),body[data-page=admin-network-network] .cbi-value-field:has(input[id*=".duid"]),body[data-page=admin-network-network] .cbi-value-field:has(input[id*=".iaid"]) {
+#modal_overlay .cbi-value-field:has(input[id*=".clientid"]),
+#modal_overlay .cbi-value-field:has(input[id*=".duid"]),
+#modal_overlay .cbi-value-field:has(input[id*=".iaid"]) {
     min-width: 0;
     max-width: 100%
 }
+
 
 #add_link_div,#nodes_link,#reassign_group_div,.up-modal-content {
     color: var(--proton-fg);
@@ -13044,9 +13049,6 @@ body.login-page .login-password-toggle,body.login-page .login-password-toggle:ac
     overflow-y: auto
 }
 
-#proton-overview-grid .proton-overview-cell>.cbi-section[data-proton-layout-tag=network] .ifacebox-body>span>br,.proton-overview-cell.is-hidden,body[data-page=admin-status-overview] #maincontent>h2,body[data-page=admin-status-overview] #view>h2,body[data-page=admin-status-overview] .cbi-section .cbi-title h3>span.label[data-indicator=poll-status],body[data-page=admin-status-overview] .proton-dashboard-section>h2,body[data-page=admin-status-overview] .proton-widgets-section>h2 {
-    display: none!important
-}
 
 .proton-overview-edit-btn,.proton-overview-placeholder {
     align-items: center;
@@ -13060,14 +13062,15 @@ body.login-page .login-password-toggle,body.login-page .login-password-toggle:ac
     padding: 16px;
     border: 1px dashed var(--proton-border);
     color: var(--proton-text-secondary);
+#proton-overview-grid .proton-overview-cell>.cbi-section[data-proton-layout-tag=network] .ifacebox-body>span>br,
+.proton-overview-cell.is-hidden {
+    display: none!important
+}
     font-size: .9rem;
     text-align: center;
     opacity: .7
 }
 
-body[data-page=admin-status-overview] #proton-overview-edit-btn {
-    display: inline-flex
-}
 
 .proton-overview-edit-btn {
     width: 34px;
@@ -13315,9 +13318,6 @@ body[data-page=admin-status-overview] #proton-overview-edit-btn {
     border-color: rgba(75,85,99,.25)
 }
 
-body[data-page=admin-status-overview] .cbi-section .cbi-title h3 {
-    justify-content: flex-start!important
-}
 
 #view,.proton-widgets-section {
     margin: 0!important;
@@ -17111,14 +17111,6 @@ html body #proton-temp-widget,html body .proton-dashboard-internet {
     min-width: 0
 }
 
-body[data-page=admin-network-wireless] #wifi_assoclist_table,body[data-page=admin-network-wireless] table.assoclist {
-    --wl-row-pad-y: 11px;
-    --wl-row-pad-x: 14px;
-    --wl-font: 0.86rem;
-    border: 1px solid var(--proton-border);
-    border-radius: var(--wl-radius);
-    overflow: hidden
-}
 
 #proton-overview-grid .proton-overview-cell>.cbi-section[data-proton-layout-tag=wireless] {
     --wl-row-pad-y: 9px;
@@ -18066,32 +18058,3 @@ body[data-page=admin-network-wireless] #wifi_assoclist_table,body[data-page=admi
     }
 }
 
-@media (max-width: 800px) {
-  @container proton-card (max-width: 479px) {
-    .proton-apps-summary { display: flex; }
-    .proton-apps-summary-header { flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-    .proton-apps-summary-title { font-size: 0.86rem; }
-    .proton-apps-graph-toolbar { margin-left: auto; }
-    .proton-apps-graph-period { padding: 3px 8px; font-size: 0.7rem; }
-    .proton-apps-graph-container { height: 96px; min-height: 96px; flex: 0 0 96px; }
-    .proton-apps-events-timeline { height: 44px; min-height: 44px; flex: 0 0 44px; }
-    .proton-apps-event-details {
-      max-height: 132px; min-height: 0;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(var(--proton-accent-rgb), 0.5) rgba(var(--proton-accent-rgb), 0.07);
-    }
-    .proton-apps-event-details::-webkit-scrollbar { width: 8px; }
-    .proton-apps-event-details::-webkit-scrollbar-track {
-      background: rgba(var(--proton-accent-rgb), 0.07); border-radius: 8px;
-    }
-    .proton-apps-event-details::-webkit-scrollbar-thumb {
-      background: rgba(var(--proton-accent-rgb), 0.45);
-      border: 2px solid transparent; background-clip: content-box; border-radius: 8px;
-    }
-    .proton-apps-event-details::-webkit-scrollbar-thumb:hover {
-      background: rgba(var(--proton-accent-rgb), 0.75); background-clip: content-box;
-    }
-    .proton-apps-summary-part { font-size: 0.72rem; }
-    .proton-apps-event-row { grid-template-columns: 64px 74px 1fr; gap: 6px; }
-  }
-}

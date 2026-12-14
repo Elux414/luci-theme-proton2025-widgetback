@@ -290,3 +290,50 @@ body[data-page="admin-status-overview"] .cbi-section>div>div[style*="display:gri
 :root[data-theme="light"] body[data-page="admin-status-overview"] .cbi-section>div>div[style*="display:grid"]>.ifacebox .cbi-tooltip {
     background: rgb(255, 255, 255);
 }
+
+/* Moved from cascade.css (Phase 2B-4): overview-only rules. */
+body[data-page=admin-status-overview] #maincontent>h2,
+body[data-page=admin-status-overview] #view>h2,
+body[data-page=admin-status-overview] .cbi-section .cbi-title h3>span.label[data-indicator=poll-status],
+body[data-page=admin-status-overview] .proton-dashboard-section>h2,
+body[data-page=admin-status-overview] .proton-widgets-section>h2 { {
+    display: none!important
+}
+
+body[data-page=admin-status-overview] #proton-overview-edit-btn {
+    display: inline-flex
+}
+
+body[data-page=admin-status-overview] .cbi-section .cbi-title h3 {
+    justify-content: flex-start!important
+}
+
+@media (max-width: 800px) {
+    @container proton-card (max-width: 479px) {
+      .proton-apps-summary { display: flex; }
+      .proton-apps-summary-header { flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+      .proton-apps-summary-title { font-size: 0.86rem; }
+      .proton-apps-graph-toolbar { margin-left: auto; }
+      .proton-apps-graph-period { padding: 3px 8px; font-size: 0.7rem; }
+      .proton-apps-graph-container { height: 96px; min-height: 96px; flex: 0 0 96px; }
+      .proton-apps-events-timeline { height: 44px; min-height: 44px; flex: 0 0 44px; }
+      .proton-apps-event-details {
+        max-height: 132px; min-height: 0;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(var(--proton-accent-rgb), 0.5) rgba(var(--proton-accent-rgb), 0.07);
+      }
+      .proton-apps-event-details::-webkit-scrollbar { width: 8px; }
+      .proton-apps-event-details::-webkit-scrollbar-track {
+        background: rgba(var(--proton-accent-rgb), 0.07); border-radius: 8px;
+      }
+      .proton-apps-event-details::-webkit-scrollbar-thumb {
+        background: rgba(var(--proton-accent-rgb), 0.45);
+        border: 2px solid transparent; background-clip: content-box; border-radius: 8px;
+      }
+      .proton-apps-event-details::-webkit-scrollbar-thumb:hover {
+        background: rgba(var(--proton-accent-rgb), 0.75); background-clip: content-box;
+      }
+      .proton-apps-summary-part { font-size: 0.72rem; }
+      .proton-apps-event-row { grid-template-columns: 64px 74px 1fr; gap: 6px; }
+    }
+}
