@@ -1,0 +1,16 @@
+/*
+ * cascade-network-wireless.css — страница беспроводных сетей
+ * (body[data-page="admin-network-wireless"]). Извлечено из cascade.css
+ * (Phase 2B-4), грузится только на своей странице через реестр header.ut.
+ * Переменные --wl-* определены в cascade.css (общая база).
+ */
+
+body[data-page=admin-network-wireless] #wifi_assoclist_table,
+body[data-page=admin-network-wireless] table.assoclist {
+    --wl-row-pad-y: 11px;
+    --wl-row-pad-x: 14px;
+    --wl-font: 0.86rem;
+    border: 1px solid var(--proton-border);
+    border-radius: var(--wl-radius);
+    overflow: hidden
+}
